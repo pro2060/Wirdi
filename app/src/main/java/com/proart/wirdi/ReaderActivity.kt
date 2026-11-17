@@ -4,9 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.widget.ImageView
+import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
@@ -19,7 +18,7 @@ class ReaderActivity : AppCompatActivity() {
 
     private lateinit var titleTv: TextView
     private lateinit var msgTv: TextView
-    private lateinit var iv: ImageView
+    private lateinit var zoom: ZoomImageView
     private lateinit var prevBtn: MaterialButton
     private lateinit var nextBtn: MaterialButton
     private lateinit var doneBtn: MaterialButton
@@ -34,28 +33,31 @@ class ReaderActivity : AppCompatActivity() {
         main.orientation = LinearLayout.VERTICAL
         main.setBackgroundColor(Ui.BG)
 
-        titleTv = Ui.tv(this, "", 16f, true, Ui.GREEN, 8)
+        titleTv = Ui.tv(this, "", 16f, true, Ui.GREEN, 4)
         titleTv.gravity = Gravity.CENTER
         titleTv.setPadding(0, Ui.dp(this, 12), 0, 0)
         main.addView(titleTv)
 
-        val sv = ScrollView(this)
-        sv.layoutParams = LinearLayout.LayoutParams(Ui.MATCH, 0, 1f)
-        val inner = LinearLayout(this)
-        inner.orientation = LinearLayout.VERTICAL
-        msgTv = Ui.tv(this, "", 14f, false, Ui.MUTED, 8)
+        val frame = FrameLayout(this)
+        frame.layoutParams = LinearLayout.LayoutParams(Ui.MATCH, 0, 1f)
+        zoom = ZoomImageView(this)
+        zoom.layoutParams = FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH)
+        msgTv = Ui.tv(this, "", 14f, false, Ui.MUTED, 0)
         msgTv.gravity = Gravity.CENTER
-        iv = ImageView(this)
-        iv.adjustViewBounds = true
-        iv.layoutParams = LinearLayout.LayoutParams(Ui.MATCH, Ui.WRAP)
-        inner.addView(msgTv)
-        inner.addView(iv)
-        sv.addView(inner)
-        main.addView(sv)
+        msgTv.setPadding(Ui.dp(this, 24), 0, Ui.dp(this, 24), 0)
+        val mlp = FrameLayout.LayoutParams(Ui.WRAP, Ui.WRAP)
+        mlp.gravity = Gravity.CENTER
+        msgTv.layoutParams = mlp
+        frame.addView(zoom)
+        frame.addView(msgTv)
+        main.addView(frame)
 
         val bar = LinearLayout(this)
         bar.orientation = LinearLayout.VERTICAL
-        bar.setPadding(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 4))
+        bar.setPadding(Ui.dp(this, 12), Ui.dp(this, 4), Ui.dp(this, 12), Ui.dp(this, 4))
+        val hint = Ui.tv(this, "قرّب بإصبعين أو اضغط مرتين للتكبير", 12f, false, Ui.MUTED, 4)
+        hint.gravity = Gravity.CENTER
+        bar.addView(hint)
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
         prevBtn = Ui.btn(this, "السابقة", false) { idx = 0; show() }
@@ -96,7 +98,7 @@ class ReaderActivity : AppCompatActivity() {
         nextBtn.isEnabled = idx < 1
         doneBtn.visibility =
             if (idx == 1 && session in 0..1 && Prefs.isPending(this, session)) View.VISIBLE else View.GONE
-        iv.setImageDrawable(null)
+        zoom.setImageBitmap(null)
 
         if (!Mushaf.isConfigured(this)) {
             msgTv.text = "لم تختر المصحف بعد. من الإعدادات اختر فولدر صور المصحف أو ملف PDF."
@@ -107,13 +109,13 @@ class ReaderActivity : AppCompatActivity() {
         msgTv.text = "جارٍ التحميل…"
         token++
         val my = token
-        val w = resources.displayMetrics.widthPixels
+        val w = resources.displayMetrics.widthPixels * 2 // دقة مضاعفة عشان التكبير يفضل واضح
         Thread {
             val b = Mushaf.load(this, page, w)
             runOnUiThread {
                 if (isFinishing || isDestroyed || my != token) return@runOnUiThread
                 if (b != null) {
-                    iv.setImageBitmap(b)
+                    zoom.setImageBitmap(b)
                     msgTv.text = ""
                 } else {
                     msgTv.text = "تعذّر عرض صفحة $page — راجع أسماء الملفات أو «إزاحة الترقيم» من الإعدادات."

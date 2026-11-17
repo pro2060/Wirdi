@@ -3,9 +3,12 @@ package com.proart.wirdi
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
@@ -70,6 +73,28 @@ object Ui {
         val m = min % 60
         val h12 = if (h % 12 == 0) 12 else h % 12
         return "$h12:" + "%02d".format(m) + if (h < 12) " ص" else " م"
+    }
+
+    fun round(v: View, r: Int) {
+        v.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, r.toFloat())
+            }
+        }
+        v.clipToOutline = true
+    }
+
+    /** بانر صورة بحواف دائرية. */
+    fun hero(c: Context, res: Int, heightDp: Int): ImageView {
+        val iv = ImageView(c)
+        iv.setImageResource(res)
+        iv.scaleType = ImageView.ScaleType.CENTER_CROP
+        val lp = LinearLayout.LayoutParams(MATCH, dp(c, heightDp))
+        lp.topMargin = dp(c, 12)
+        iv.layoutParams = lp
+        round(iv, dp(c, 22))
+        iv.elevation = dp(c, 2).toFloat()
+        return iv
     }
 
     /** يحافظ على المحتوى بعيدًا عن شريط الحالة وشريط التنقل (أندرويد 15+). */

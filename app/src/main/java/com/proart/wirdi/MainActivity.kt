@@ -53,6 +53,12 @@ class MainActivity : AppCompatActivity() {
         header.addView(settings)
         root.addView(header)
         root.addView(Ui.tv(this, "ورد يومي: صفحتان صباحًا وصفحتان مساءً", 14f, false, Ui.MUTED, 0))
+        root.addView(Ui.hero(this, R.drawable.hero_home, 210))
+        val aboutBtn = Ui.btn(this, "✨ صفحة وِرْدي", false) {
+            startActivity(Intent(this, AboutActivity::class.java))
+        }
+        (aboutBtn.layoutParams as LinearLayout.LayoutParams).topMargin = Ui.dp(this, 8)
+        root.addView(aboutBtn)
 
         // بطاقة التقدم
         val pc = Ui.card(this)

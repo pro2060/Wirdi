@@ -23,6 +23,7 @@
         </activity>
         <activity android:name=".SettingsActivity" android:exported="false" />
         <activity android:name=".ReaderActivity" android:exported="false" />
+        <activity android:name=".AboutActivity" android:exported="false" />
 
         <receiver android:name=".AlarmReceiver" android:exported="false" />
         <receiver android:name=".ConfirmReceiver" android:exported="false" />

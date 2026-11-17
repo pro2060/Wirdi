@@ -3,6 +3,7 @@ package com.proart.wirdi
 import android.Manifest
 import android.app.TimePickerDialog
 import android.content.Intent
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -26,6 +27,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var startEt: EditText
     private lateinit var offsetEt: EditText
     private lateinit var mushafTv: TextView
+    private lateinit var soundTv: TextView
     private val timeBtn = arrayOfNulls<MaterialButton>(2)
 
     private val pickFolder =
@@ -36,6 +38,32 @@ class SettingsActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) onPicked(uri, 2)
         }
+
+    private val pickSound =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+            if (r.resultCode == android.app.Activity.RESULT_OK) {
+                Prefs.setSound(this, pickedUri(r.data)?.toString())
+                refresh()
+            }
+        }
+
+    @Suppress("DEPRECATION")
+    private fun pickedUri(d: Intent?): Uri? =
+        if (Build.VERSION.SDK_INT >= 33)
+            d?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+        else
+            d?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+
+    private fun launchSoundPicker() {
+        val i = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+        i.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION or RingtoneManager.TYPE_ALARM)
+        i.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "اختر صوت التنبيه")
+        i.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+        i.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+        val cur = Prefs.getSound(this)
+        if (cur != null) i.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(cur))
+        pickSound.launch(i)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +79,7 @@ class SettingsActivity : AppCompatActivity() {
         Ui.applyInsets(scroll)
 
         root.addView(Ui.tv(this, "الإعدادات", 28f, true, Ui.GREEN, 0))
+        root.addView(Ui.hero(this, R.drawable.hero_settings, 150))
 
         // ١) الأوقات
         val c1 = Ui.card(this)
@@ -119,6 +148,21 @@ class SettingsActivity : AppCompatActivity() {
         })
         root.addView(c3)
 
+        // صوت التنبيه
+        val cs = Ui.card(this)
+        cs.addView(Ui.tv(this, "🔊 صوت التنبيه", 17f, true))
+        soundTv = Ui.tv(this, "", 14f, true, Ui.GOLD)
+        cs.addView(soundTv)
+        cs.addView(Ui.tv(this,
+            "التنبيه افتراضيًا بدون صوت (اهتزاز فقط). تقدر تختار أي نغمة من نغمات الموبايل.", 13f, false, Ui.MUTED))
+        cs.addView(Ui.btn(this, "اختيار صوت التنبيه") { launchSoundPicker() })
+        cs.addView(Ui.btn(this, "تنبيه بدون صوت", false) {
+            Prefs.setSound(this, null)
+            refresh()
+        })
+        cs.addView(Ui.btn(this, "تجربة تنبيه الآن", false) { Notifier.showTest(this) })
+        root.addView(cs)
+
         // ٤) التنبيهات
         val c4 = Ui.card(this)
         c4.addView(Ui.tv(this, "🔔 التنبيهات", 17f, true))
@@ -147,6 +191,17 @@ class SettingsActivity : AppCompatActivity() {
             1 -> "✓ مصحف من فولدر صور"
             2 -> "✓ مصحف من ملف PDF"
             else -> "لم يتم اختيار المصحف بعد"
+        }
+        val snd = Prefs.getSound(this)
+        soundTv.text = if (snd == null) {
+            "الحالي: بدون صوت (اهتزاز فقط)"
+        } else {
+            val name = try {
+                RingtoneManager.getRingtone(this, Uri.parse(snd))?.getTitle(this)
+            } catch (e: Exception) {
+                null
+            }
+            "الحالي: " + (name ?: "صوت مخصص")
         }
     }
 

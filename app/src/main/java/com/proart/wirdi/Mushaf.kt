@@ -122,7 +122,7 @@ object Mushaf {
                 if (pageIndex < 0 || pageIndex >= r.pageCount) return null
                 val p = r.openPage(pageIndex)
                 try {
-                    val w = targetW
+                    val w = targetW.coerceAtMost(2400)
                     val h = (w.toFloat() * p.height / p.width).toInt()
                     val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                     bmp.eraseColor(Color.WHITE)

@@ -34,6 +34,10 @@ object Prefs {
     fun getOffset(c: Context): Int = sp(c).getInt("offset", 0)
     fun setOffset(c: Context, v: Int) = sp(c).edit().putInt("offset", v).apply()
 
+    // صوت التنبيه: null = بدون صوت
+    fun getSound(c: Context): String? = sp(c).getString("sound", null)
+    fun setSound(c: Context, uri: String?) = sp(c).edit().putString("sound", uri).apply()
+
     fun secondPage(p: Int): Int = p % TOTAL_PAGES + 1
     fun pagesText(p: Int): String = "صفحة $p و${secondPage(p)}"
 
