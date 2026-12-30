@@ -19,6 +19,14 @@ object Prefs {
     fun getStart(c: Context, s: Int): Int = sp(c).getInt("start_$s", 1)
     fun setStart(c: Context, s: Int, p: Int) = sp(c).edit().putInt("start_$s", p).apply()
 
+    /** Progress for the independent free reader. It never touches the daily-session cursor. */
+    fun getFreeReaderPage(c: Context): Int =
+        sp(c).getInt("free_reader_page", 1).coerceIn(1, TOTAL_PAGES)
+
+    fun setFreeReaderPage(c: Context, page: Int) {
+        if (page in 1..TOTAL_PAGES) sp(c).edit().putInt("free_reader_page", page).apply()
+    }
+
     fun getCursor(c: Context): Int = sp(c).getInt("cursor", 1)
     fun setCursor(c: Context, p: Int) = sp(c).edit().putInt("cursor", p).apply()
 
