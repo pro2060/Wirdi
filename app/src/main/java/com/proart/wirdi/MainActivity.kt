@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity() {
         header.addView(settings)
         root.addView(header)
         root.addView(Ui.tv(this, "ورد يومي: صفحتان صباحًا وصفحتان مساءً", 14f, false, Ui.MUTED, 0))
+        root.addView(Ui.btn(this, "📖 اقرأ القرآن", true) { openFreeReader() })
         root.addView(Ui.hero(this, R.drawable.hero_home, 210))
         val aboutBtn = Ui.btn(this, "✨ صفحة وِرْدي", false) {
             startActivity(Intent(this, AboutActivity::class.java))
@@ -118,6 +119,10 @@ class MainActivity : AppCompatActivity() {
                 .putExtra("session", s)
                 .putExtra("first", first)
         )
+    }
+
+    private fun openFreeReader() {
+        startActivity(Intent(this, ReaderActivity::class.java).putExtra("free", true))
     }
 
     private fun refresh() {
