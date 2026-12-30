@@ -62,7 +62,7 @@ class ReaderActivity : AppCompatActivity() {
         pageImage = ImageView(this).apply {
             adjustViewBounds = true
             scaleType = ImageView.ScaleType.FIT_CENTER
-            layoutParams = ScrollView.LayoutParams(Ui.MATCH, Ui.WRAP)
+            layoutParams = FrameLayout.LayoutParams(Ui.MATCH, Ui.WRAP)
         }
         pageScroll.addView(pageImage)
         pageScroll.onPageSwipe = { towardNext ->
